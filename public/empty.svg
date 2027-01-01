@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -44 540 396" fill="none" stroke="#282620" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes bob { to { translate: 0 -8px } }
+      .ring { animation: bob 2.7s -.7s ease-in-out infinite alternate }
+      .ball { animation: bob 2.1s -1.6s ease-in-out infinite alternate }
+      .star { animation: bob 2.4s ease-in-out infinite alternate }
+    }
+  </style>
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <circle cx="2" cy="2" r="1.15" fill="#922b16" stroke="none"/>
+    </pattern>
+    <path id="shine" d="M0-20C3-6 6-3 17 0 6 3 3 6 0 20-3 6-6 3-17 0-6-3-3-6 0-20Z"/>
+  </defs>
+  <ellipse fill="#eddcc3" opacity=".65" stroke="none" cx="275" cy="309" rx="158" ry="26"/>
+  <path stroke-width="3.2" stroke-dasharray="6 10" d="M157 261C99 287 40 247 56 220S117 250 82 257C62 261 26 243 21 217M290 55C309 38 336 32 358 30"/>
+  <path stroke-width="5.5" d="M75 140 51 131m25 28-15 3M445 102l12-18m3 30 20-7"/>
+  <g stroke-width="4">
+    <use href="#shine" x="450" y="222" fill="#ffca38"/>
+    <use href="#shine" transform="translate(45 85) scale(.65)" fill="#ffca38"/>
+    <path fill="#72dcb3" d="m463 159 25 8-19 20Z"/>
+    <path fill="#ff826c" d="M153 47q-3-18-17-25l-11 10q13 7 17 23Z"/>
+    <circle cx="113" cy="291" r="6" fill="#81aafa"/>
+    <circle cx="317" cy="-7" r="5" fill="#ff8652"/>
+    <path d="m413 267 11 13m-13-1 15-11"/>
+  </g>
+  <!-- Back flaps and folded interior -->
+  <path fill="#ffab53" d="M150 156 113 116Q108 110 116 106L219 67Q224 65 227 72L254 110 291 69Q295 65 300 67L422 107Q429 110 424 116L392 155 289 207Z"/>
+  <path stroke="#ffe0a1" stroke-width="6" d="m129 113 63-24m110-10 79 26"/>
+  <path fill="#ca4c25" d="M150 156 254 110 392 155 289 210Z"/>
+  <path fill="#e9642c" d="M254 110V189L150 156Z"/>
+  <path stroke="none" fill="url(#dots)" opacity=".8" d="M257 115 386 155 291 205 257 193Z"/>
+  <!-- Front and side -->
+  <path fill="#ff913e" d="M150 156 290 204 392 155V270Q392 278 386 281L297 329Q291 332 284 329L157 284Q150 282 150 274Z"/>
+  <path fill="#ff602d" d="M290 330V204L392 155V270Q392 278 386 281L297 329Q293 331 290 330Z"/>
+  <path fill="#c84421" opacity=".53" stroke="none" d="M153 176 290 206 389 173V212L328 246Q319 251 314 244L290 207 265 248Q261 255 253 252L153 217Z"/>
+  <path stroke="none" fill="url(#dots)" opacity=".75" d="m302 318 82-68v22Z"/>
+  <path stroke="#ffb665" stroke-width="6" d="m161 229v42q0 3 4 4l19 7"/>
+  <!-- Little face -->
+  <g transform="matrix(1 .35 0 1 150 156)">
+    <g fill="#282620" stroke="none">
+      <rect x="35" y="67" width="11" height="20" rx="5.5"/>
+      <rect x="95" y="67" width="11" height="20" rx="5.5"/>
+      <g fill="#ff5e36"><ellipse cx="32" cy="93" rx="10" ry="5"/><ellipse cx="109" cy="93" rx="10" ry="5"/></g>
+    </g>
+    <path d="M58 87c3 13 21 14 25 0" stroke-width="6"/>
+  </g>
+  <g transform="matrix(1 -.53 0 1 330 265)" stroke-width="4.5">
+    <path d="M2 17V-2L-4 5M2-2 8 5M24 17V-2L18 5M24-2 30 5M-5 24H31"/>
+  </g>
+  <!-- Open flaps -->
+  <path fill="#ffb355" d="M150 156 290 204 254 239Q251 242 246 240L113 194Q107 192 112 187Z"/>
+  <path fill="#ff9141" d="M290 204 392 155 426 188Q431 193 425 196L331 242Q325 245 321 240Z"/>
+  <path d="m151 167 111 38m46 1 82-39" stroke="#ffdb8d" stroke-width="5.5"/>
+  <!-- Popping shapes -->
+  <g class="ring" transform="translate(397 27) rotate(26)" stroke-width="4.5">
+    <path fill="#4275e8" fill-rule="evenodd" d="M-31 0a31 19 0 0 1 62 0v8a31 19 0 0 1-62 0ZM-15 0a15 8 0 1 0 30 0 15 8 0 1 0-30 0Z"/>
+    <path fill="#78aaff" fill-rule="evenodd" d="M-31 0a31 19 0 1 0 62 0 31 19 0 1 0-62 0ZM-15 0a15 8 0 1 0 30 0 15 8 0 1 0-30 0Z"/>
+    <path stroke="#e8f2ff" stroke-width="3.5" d="M-20-7q5-4 15-6"/>
+  </g>
+  <g class="ball" transform="translate(98 63)" stroke-width="4.5">
+    <circle fill="#fb79a6" r="19"/>
+    <path d="M-12-4q1-6 9-8" stroke="#fff0e2"/>
+  </g>
+  <path stroke-width="5.5" d="M181 49 165 41M281 1l11-18M213-5l-5-15"/>
+  <use class="star" href="#shine" transform="translate(250 34) rotate(6) scale(1.84 1.98)" fill="#ffda40" stroke-width="2.6"/>
+  <use href="#shine" transform="translate(288 153) scale(.70)" fill="#fff6d8"/>
+</svg>
