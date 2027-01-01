@@ -100,3 +100,53 @@ test('keyboard users can return to the same card after a module fails to load', 
   await page.waitForSelector('.grid')
   assert.equal(await page.locator('.card:focus').getAttribute('href'), '#/test-1')
 })
+
+test('steering follows the direction of the gaze and leaves a curved track', async () => {
+  const { Flight, spacing, speed } = await server.ssrLoadModule('/src/toys/parasail/flight.ts')
+  for (const sign of [-1, 1]) {
+    const flight = new Flight()
+    const start = flight.heading
+    flight.advance(3, sign * 0.6)
+    assert.ok((flight.heading - start) * sign > 0.7)
+    assert.ok((flight.trail[0].heading - flight.trail[30].heading) * sign > 0.4)
+    const [a, b] = flight.trail
+    assert.ok(Math.abs(Math.hypot(a.x - b.x, a.z - b.z) - spacing) < 0.001)
+    flight.advance(2, 0)
+    assert.ok(Math.abs(flight.turn) < 0.001)
+  }
+  const straight = new Flight()
+  straight.advance(5, Math.PI)
+  assert.equal(straight.turn, 0)
+  assert.ok(Math.abs(straight.position.length() - speed * 5) < 0.001)
+})
+
+test('parasail opens from the gallery, renders, captures drags and remounts', async t => {
+  const page = await browser.newPage({ viewport: { width: 800, height: 640 } })
+  t.after(() => page.close())
+  const errors = []
+  page.on('pageerror', error => errors.push(String(error)))
+  page.on('console', msg => {
+    if (msg.type() === 'error') errors.push(msg.text())
+  })
+  await page.goto(url)
+  const card = page.locator('a[href="#/parasail"]')
+  await card.click()
+  const canvas = page.locator('canvas')
+  await canvas.waitFor()
+  await page.waitForFunction(() => document.querySelector('canvas').width > 300)
+  const { x, y, width, height } = await canvas.boundingBox()
+  await page.mouse.move(x + width * 0.5, y + height * 0.83)
+  await page.mouse.down()
+  await page.mouse.move(x + width * 0.5, y + height * 0.1)
+  assert.equal(await canvas.evaluate(el => el.style.cursor), 'grabbing')
+  await page.mouse.up()
+  await page.waitForFunction(() => document.querySelector('canvas').style.cursor === 'grab')
+  await page.getByRole('button', { name: '视角回正' }).click()
+  await page.locator('.back').click()
+  await card.waitFor()
+  assert.equal(await page.locator('canvas, .parasail-actions').count(), 0)
+  await card.click()
+  await canvas.waitFor()
+  assert.equal(await canvas.count(), 1)
+  assert.deepEqual(errors, [])
+})
