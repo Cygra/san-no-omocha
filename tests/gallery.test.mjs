@@ -145,6 +145,51 @@ test('快艇跟随视线转向并留下弯曲的航迹', async () => {
   assert.ok(Math.abs(straight.position.length() - speed * 5) < 0.001)
 })
 
+test('从起点转向小岛，回正后快艇直驶到近岸再自动绕开', async () => {
+  const { Flight, speed } = await server.ssrLoadModule('/src/toys/parasail/flight.ts')
+  const { shoals } = await server.ssrLoadModule('/src/toys/parasail/coast.ts')
+  const flight = new Flight()
+  const gap = () => Math.min(...shoals.map(p => Math.hypot(p.x - flight.position.x, p.z - flight.position.y)))
+  flight.advance(8.8, 0.7)
+  flight.advance(27, 0)
+  assert.ok(gap() < 80 && Math.abs(flight.turn) < 0.001)
+  const heading = flight.heading
+  let closest = Infinity
+  for (let i = 0; i < 250; i++) {
+    const before = flight.position.clone()
+    flight.advance(0.1, 0)
+    assert.ok(Math.abs(flight.position.distanceTo(before) - speed * 0.1) < 0.001)
+    closest = Math.min(closest, gap())
+  }
+  assert.ok(closest > 7 && closest < 16)
+  assert.ok(Math.abs(flight.heading - heading) > 1)
+  assert.ok(gap() > 80 && Math.abs(flight.turn) < 0.001)
+})
+
+test('从不同方向持续朝岛心打舵，船、拖绳和伞仍在浅滩外', async () => {
+  const { Flight } = await server.ssrLoadModule('/src/toys/parasail/flight.ts')
+  const { islandCenter, shoals } = await server.ssrLoadModule('/src/toys/parasail/coast.ts')
+  for (let i = 0; i < 16; i++) {
+    const flight = new Flight()
+    const angle = i * Math.PI / 8
+    flight.heading = flight.bearing = angle
+    flight.position.set(islandCenter.x - 200 * Math.sin(angle), islandCenter.z + 200 * Math.cos(angle))
+    const pos = flight.position
+    for (let j = 0; j < 400; j++) {
+      const target = Math.atan2(islandCenter.x - pos.x, pos.y - islandCenter.z)
+      flight.advance(0.1, target - flight.heading)
+      // 用 29 米覆盖拖绳的最大水平投影，沿全段为船身和伞面留出余量。
+      const dx = -Math.sin(flight.bearing), dz = Math.cos(flight.bearing)
+      for (const point of shoals) {
+        const x = point.x - pos.x, z = point.z - pos.y
+        const along = Math.max(0, Math.min(29, x * dx + z * dz))
+        const gapSq = (x - along * dx) ** 2 + (z - along * dz) ** 2
+        assert.ok(gapSq > 6.2 ** 2, `入射角 ${angle}，第 ${j} 步过于靠近浅滩`)
+      }
+    }
+  }
+})
+
 test('海上拖曳伞支持拖动、回正、浏览器全屏下的导航和重新进入', async t => {
   const page = await browser.newPage({ viewport: { width: 800, height: 640 } })
   t.after(() => page.close())

@@ -12,6 +12,7 @@ import {
 } from 'three'
 import { createStage } from '../../stage'
 import { speedboat } from './boat'
+import { islandCenter } from './coast'
 import { actions, lookAround } from './controls'
 import { Flight } from './flight'
 import { tropicalIsland } from './island'
@@ -61,8 +62,7 @@ export default function mount(host: HTMLElement) {
     const { yaw, pitch } = controls.view
     flight.advance(dt, yaw)
     const { time, position, heading, bearing, turn } = flight
-    const parallax = 92 / (950 + position.length())
-    island.position.set(-position.x * parallax, 0, 450 - position.y * parallax)
+    island.position.set(islandCenter.x - position.x, 0, islandCenter.z - position.y)
     sea.update(flight, island.position)
     ahead.set(Math.sin(heading), 0, -Math.cos(heading))
     const bow = swell(position.x + 3 * ahead.x, position.y + 3 * ahead.z, time)

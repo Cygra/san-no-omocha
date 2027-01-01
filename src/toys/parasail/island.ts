@@ -10,16 +10,14 @@ import {
   MeshLambertMaterial,
   Object3D,
 } from 'three'
+import { radiusX, radiusZ, shore } from './coast'
 import { randomSequence } from './textures'
 import { loft, Model, type XYZ } from './model'
 
 const tau = 2 * Math.PI
-function shore(angle: number) {
-  return 1 + 0.095 * Math.sin(3 * angle) + 0.059 * Math.cos(5 * angle) + 0.037 * Math.cos(11 * angle)
-}
 
 function elevation(x: number, z: number) {
-  const r = Math.hypot(x / 115, z / 84) / shore(Math.atan2(z / 84, x / 115))
+  const r = Math.hypot(x / radiusX, z / radiusZ) / shore(Math.atan2(z / radiusZ, x / radiusX))
   const hill = (cx: number, cz: number, size: number) =>
     Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (size * size))
   const peaks = 40 * hill(-25, 10, 32) + 29 * hill(41, -12, 26) + 22 * hill(-55, -5, 20)
@@ -59,8 +57,8 @@ export function tropicalIsland() {
   for (let i = 0; i < forest.count; i++) {
     const a = rand() * tau,
       r = Math.sqrt(rand()) * 0.78 * shore(a)
-    const x = 115 * Math.cos(a) * r,
-      z = 84 * Math.sin(a) * r
+    const x = radiusX * Math.cos(a) * r,
+      z = radiusZ * Math.sin(a) * r
     const y = elevation(x, z)
     tree.position.set(x, y + 1, z)
     const size = 1.5 + rand() * 2.5
@@ -79,8 +77,8 @@ export function tropicalIsland() {
   for (let i = 0; i < 46; i++) {
     const a = rand() * tau,
       r = (0.78 + 0.076 * rand()) * shore(a)
-    const x = 115 * r * Math.cos(a),
-      z = 84 * r * Math.sin(a),
+    const x = radiusX * r * Math.cos(a),
+      z = radiusZ * r * Math.sin(a),
       y = elevation(x, z)
     const h = 8 + rand() * 9
     const tip: XYZ = [x + Math.cos(a) * h * 0.28, y + h, z + Math.sin(a) * h * 0.28]

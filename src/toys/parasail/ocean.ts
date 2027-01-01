@@ -194,7 +194,9 @@ export function ocean() {
         if (reef < 147.) {
           float sand = reef + 5.*farRipples.x + 7.*sin(atan(vPos.z-island.y,vPos.x-island.x)*6.);
           vec3 lagoon = mix(vec3(.1,.56,.67),vec3(.42,.82,.8),1.-smoothstep(80.,110.,sand));
-          ocean = mix(ocean,lagoon,1.-smoothstep(90.,129.,sand));
+          // Keep ripples and the hull shadow visible in the shallows.
+          float tint = mix(.36,1.,smoothstep(36.,110.,dist));
+          ocean = mix(ocean,lagoon,tint*(1.-smoothstep(90.,129.,sand)));
         }
         gl_FragColor = vec4(ocean, 1.);
       }`,
