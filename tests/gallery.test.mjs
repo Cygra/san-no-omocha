@@ -87,3 +87,16 @@ test('direct links survive reload and resize the WebGL canvas', async t => {
     return canvas.width === canvas.parentElement.clientWidth && canvas.height === canvas.parentElement.clientHeight
   })
 })
+
+test('keyboard users can return to the same card after a module fails to load', async t => {
+  const page = await open(t, 2)
+  await page.route('**/src/stage.ts*', route => route.abort())
+  const card = page.locator('.card').last()
+  await card.focus()
+  await page.keyboard.press('Enter')
+  await page.getByRole('alert').waitFor()
+  assert.equal(await page.locator('.back:focus').count(), 1)
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('.grid')
+  assert.equal(await page.locator('.card:focus').getAttribute('href'), '#/test-1')
+})

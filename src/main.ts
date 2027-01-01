@@ -24,6 +24,7 @@ function card(toy: Toy) {
 }
 
 let collectionScroll = 0
+let selectedToy: Toy | undefined
 
 function showCollection() {
   document.title = homeTitle
@@ -34,10 +35,17 @@ function showCollection() {
 
   const section = element('section', '', 'collection')
   const grid = element('div', '', 'grid')
-  grid.append(...toys.map(card))
+  const links = toys.map(card)
+  grid.append(...links)
   section.append(element('h1', '玩具箱'), grid)
   app.append(section)
   window.scrollTo(0, collectionScroll)
+  if (selectedToy) {
+    const link = links[toys.indexOf(selectedToy)]
+    link.focus({ preventScroll: true })
+    link.scrollIntoView({ block: 'nearest' })
+    selectedToy = undefined
+  }
 }
 
 let dispose: (() => void) | undefined
@@ -48,10 +56,11 @@ async function showToy(toy: Toy) {
   const back = element('a', '← 玩具箱', 'back')
   back.href = '#/'
   heading.append(element('h1', toy.title), back)
-  const host = element('div', '加载中…', 'stage')
+  const host = element('section', '加载中…', 'stage')
   host.setAttribute('aria-label', toy.title)
   app.append(heading, element('p', toy.description, 'toy-description'), host)
   window.scrollTo(0, 0)
+  if (selectedToy) back.focus({ preventScroll: true })
 
   try {
     const { default: mount } = await toy.load()
@@ -61,16 +70,20 @@ async function showToy(toy: Toy) {
     dispose = mount(host)
   } catch (error) {
     console.error(error)
+    host.setAttribute('role', 'alert')
     host.textContent = '玩具加载失败，请刷新重试。'
   }
 }
 
 function render() {
-  if (app.querySelector('.grid')) collectionScroll = window.scrollY
+  const toy = toys.find(({ id }) => location.hash === '#/' + id)
+  if (app.querySelector('.grid')) {
+    collectionScroll = window.scrollY
+    selectedToy = toy
+  }
   dispose?.()
   dispose = undefined
   app.replaceChildren()
-  const toy = toys.find(({ id }) => location.hash === '#/' + id)
   if (toy) void showToy(toy)
   else showCollection()
 }
