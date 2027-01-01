@@ -1,4 +1,4 @@
-name: GitHub Pages
+name: 发布玩具箱
 
 on:
   push:
@@ -14,20 +14,27 @@ concurrency:
 
 jobs:
   build:
+    name: 构建站点
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: 获取代码
+        uses: actions/checkout@v7
+      - name: 准备运行环境
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - name: 安装依赖
+        run: npm ci
+      - name: 检查类型并构建
+        run: npm run build
+      - name: 上传站点文件
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    name: 发布站点
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -37,5 +44,6 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v5
+      - name: 部署到线上
+        uses: actions/deploy-pages@v5
         id: publish

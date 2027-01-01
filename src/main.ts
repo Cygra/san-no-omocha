@@ -2,6 +2,9 @@ import './style.css'
 import { toys, type Toy } from './toys'
 
 const app = document.querySelector<HTMLElement>('#app')!
+const bar = document.querySelector<HTMLElement>('.bar')!
+const nav = bar.querySelector('nav')!
+const back = nav.querySelector<HTMLAnchorElement>('.back')!
 const empty = document.querySelector<HTMLTemplateElement>('#empty')!
 const homeTitle = document.title
 
@@ -28,17 +31,17 @@ let selectedToy: Toy | undefined
 
 function showCollection() {
   document.title = homeTitle
+  bar.append(nav)
+  app.append(bar)
   if (toys.length === 0) {
     app.append(empty.content.cloneNode(true))
     return
   }
 
-  const section = element('section', '', 'collection')
   const grid = element('div', '', 'grid')
   const links = toys.map(card)
   grid.append(...links)
-  section.append(element('h1', '玩具箱'), grid)
-  app.append(section)
+  app.append(grid)
   window.scrollTo(0, collectionScroll)
   if (selectedToy) {
     const link = links[toys.indexOf(selectedToy)]
@@ -51,27 +54,27 @@ function showCollection() {
 let dispose: (() => void) | undefined
 
 async function showToy(toy: Toy) {
-  document.title = toy.title + ' · San no Omocha'
-  const heading = element('div', '', 'toy-heading')
-  const back = element('a', '← 玩具箱', 'back')
-  back.href = '#/'
-  heading.append(element('h1', toy.title), back)
-  const host = element('section', '加载中…', 'stage')
+  document.title = toy.title + ' · ' + homeTitle
+  const host = element('section', '', 'stage')
   host.setAttribute('aria-label', toy.title)
-  app.append(heading, element('p', toy.description, 'toy-description'), host)
+  const status = element('p', '加载中…')
+  // 导航随场景一起进入浏览器全屏。
+  host.append(nav, status)
+  app.append(host)
   window.scrollTo(0, 0)
   if (selectedToy) back.focus({ preventScroll: true })
 
   try {
     const { default: mount } = await toy.load()
-    // Another navigation may have removed the stage while the chunk was loading.
+    // 加载期间可能已切换页面。
     if (!host.isConnected) return
-    host.replaceChildren()
     dispose = mount(host)
+    status.remove()
   } catch (error) {
+    if (!host.isConnected) return
     console.error(error)
-    host.setAttribute('role', 'alert')
-    host.textContent = '玩具加载失败，请刷新重试。'
+    status.setAttribute('role', 'alert')
+    status.textContent = '玩具加载失败，请刷新重试。'
   }
 }
 

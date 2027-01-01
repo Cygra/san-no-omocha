@@ -80,7 +80,7 @@ export function lookAround(canvas: HTMLCanvasElement) {
 
 export function actions(host: HTMLElement, reset: () => void) {
   const panel = document.createElement('div')
-  panel.className = 'parasail-actions'
+  panel.className = 'controls parasail-actions'
   function button(label: string, path: string, click: () => void) {
     const button = document.createElement('button')
     button.type = 'button'

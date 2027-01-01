@@ -4,6 +4,7 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
 let browser, server, url
+const repository = 'https://github.com/Cygra/san-no-omocha'
 before(async () => {
   server = await createServer({
     server: { host: '127.0.0.1', port: 0 },
@@ -23,7 +24,7 @@ async function open(t, count, hash = '') {
   const page = await browser.newPage()
   t.after(() => page.close())
   page.setDefaultTimeout(8000)
-  // Intercept the catalogue in this test tab only. No fixtures go into the bundle.
+  // 只在当前测试标签页替换玩具列表。
   await page.route('**/src/toys/index.ts*', route => route.fulfill({
     contentType: 'text/javascript',
     body: `
@@ -47,15 +48,18 @@ async function open(t, count, hash = '') {
   return page
 }
 
-test('empty gallery has no cards and links to the public repository', async t => {
+test('空玩具箱只显示占位图和首页导航', async t => {
   const page = await open(t, 0)
   await page.waitForSelector('.empty')
   assert.equal(await page.locator('.card, canvas').count(), 0)
-  assert.equal(await page.locator('.github').getAttribute('href'), 'https://github.com/Cygra/san-no-omocha')
+  assert.equal(await page.title(), '玩具箱')
+  assert.equal(await page.locator('h1').innerText(), '玩具箱')
+  assert.equal(await page.getByRole('link', { name: '查看代码仓库' }).getAttribute('href'), repository)
+  assert.equal(await page.getByRole('link', { name: '回首页' }).count(), 0)
   assert.ok(await page.evaluate(() => [...document.images].every(img => img.naturalWidth > 0)))
 })
 
-test('cards adapt to desktop, tablet and phone, then open and dispose a stage', async t => {
+test('卡片适配桌面、平板和手机，返回首页时释放场景并恢复位置', async t => {
   const page = await open(t, 8)
   await page.waitForSelector('.card')
   assert.equal(await page.locator('.card').count(), 8)
@@ -69,39 +73,60 @@ test('cards adapt to desktop, tablet and phone, then open and dispose a stage', 
   }
   await page.locator('.card').last().click()
   await page.waitForSelector('.stage canvas')
-  assert.equal(await page.locator('h1').innerText(), '标题 7')
-  await page.locator('.back').click()
+  assert.equal(await page.title(), '标题 7 · 玩具箱')
+  assert.equal(await page.locator('.stage').getAttribute('aria-label'), '标题 7')
+  assert.equal(await page.locator('header, h1, p').count(), 0)
+  await page.getByRole('link', { name: '回首页' }).click()
   await page.waitForSelector('.grid')
+  assert.equal(await page.title(), '玩具箱')
+  assert.equal(await page.locator('.bar .github').count(), 1)
   assert.equal(await page.evaluate(() => window.disposed), true)
   assert.ok(await page.evaluate(() => window.scrollY > 0))
 })
 
-test('direct links survive reload and resize the WebGL canvas', async t => {
+test('直达链接刷新和横竖屏切换后画布铺满视口，右上角保留两个导航按钮', async t => {
   const page = await open(t, 1, '#/test-0')
   await page.waitForSelector('canvas')
   await page.reload()
   await page.waitForSelector('canvas')
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('canvas')
-    return canvas.width === canvas.parentElement.clientWidth && canvas.height === canvas.parentElement.clientHeight
-  })
+  const links = page.getByRole('navigation').getByRole('link')
+  assert.equal(await links.count(), 2)
+  const github = page.getByRole('link', { name: '查看代码仓库' })
+  assert.equal(await github.getAttribute('href'), repository)
+  assert.equal(await github.getAttribute('target'), '_blank')
+  for (const [width, height] of [[1440, 900], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height })
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('canvas')
+      return canvas.width === innerWidth && canvas.height === innerHeight
+    })
+    assert.deepEqual(await page.locator('canvas').boundingBox(), { x: 0, y: 0, width, height })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), height)
+    for (const link of await links.all()) {
+      const box = await link.boundingBox()
+      assert.ok(box.x >= width - 110 && box.x + box.width <= width && box.y >= 0 && box.y < 30)
+      assert.ok(box.width <= 44 && box.height <= 44)
+      await link.click({ trial: true })
+    }
+  }
 })
 
-test('keyboard users can return to the same card after a module fails to load', async t => {
+test('加载失败时仍可查看仓库，按回车可回到原卡片', async t => {
   const page = await open(t, 2)
   await page.route('**/src/stage.ts*', route => route.abort())
   const card = page.locator('.card').last()
   await card.focus()
   await page.keyboard.press('Enter')
   await page.getByRole('alert').waitFor()
+  assert.equal(await page.getByRole('alert').innerText(), '玩具加载失败，请刷新重试。')
+  assert.equal(await page.locator('.stage .github').getAttribute('href'), repository)
   assert.equal(await page.locator('.back:focus').count(), 1)
   await page.keyboard.press('Enter')
   await page.waitForSelector('.grid')
   assert.equal(await page.locator('.card:focus').getAttribute('href'), '#/test-1')
 })
 
-test('steering follows the direction of the gaze and leaves a curved track', async () => {
+test('快艇跟随视线转向并留下弯曲的航迹', async () => {
   const { Flight, spacing, speed } = await server.ssrLoadModule('/src/toys/parasail/flight.ts')
   for (const sign of [-1, 1]) {
     const flight = new Flight()
@@ -120,7 +145,7 @@ test('steering follows the direction of the gaze and leaves a curved track', asy
   assert.ok(Math.abs(straight.position.length() - speed * 5) < 0.001)
 })
 
-test('parasail opens from the gallery, renders, captures drags and remounts', async t => {
+test('海上拖曳伞支持拖动、回正、浏览器全屏下的导航和重新进入', async t => {
   const page = await browser.newPage({ viewport: { width: 800, height: 640 } })
   t.after(() => page.close())
   const errors = []
@@ -142,8 +167,12 @@ test('parasail opens from the gallery, renders, captures drags and remounts', as
   await page.mouse.up()
   await page.waitForFunction(() => document.querySelector('canvas').style.cursor === 'grab')
   await page.getByRole('button', { name: '视角回正' }).click()
-  await page.locator('.back').click()
+  await page.getByRole('button', { name: '全屏', exact: true }).click()
+  await page.getByRole('button', { name: '退出全屏' }).waitFor()
+  assert.equal(await page.locator(':fullscreen nav a').count(), 2)
+  await page.getByRole('link', { name: '回首页' }).click()
   await card.waitFor()
+  await page.waitForFunction(() => !document.fullscreenElement)
   assert.equal(await page.locator('canvas, .parasail-actions').count(), 0)
   await card.click()
   await canvas.waitFor()

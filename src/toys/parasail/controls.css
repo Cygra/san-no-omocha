@@ -1,20 +1,5 @@
 .parasail-actions {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  display: flex;
-  gap: 8px;
-}
-.parasail-actions button {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: rgb(4 22 48 / 45%);
-  border: 1px solid rgb(255 255 255 / 51%);
-  color: white;
-  cursor: pointer;
+  bottom: calc(14px + env(safe-area-inset-bottom));
 }
 .parasail-actions svg {
   width: 21px;
@@ -24,12 +9,4 @@
   stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.parasail-actions button:is(:hover, :focus-visible) {
-  background: rgb(4 22 48 / 85%);
-}
-.stage:has(.parasail-actions):fullscreen {
-  border: 0;
-  border-radius: 0;
-  margin: 0;
 }
